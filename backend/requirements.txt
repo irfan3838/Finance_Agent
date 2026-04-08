@@ -10,6 +10,5 @@ openpyxl
 pymupdf
 pdfplumber
 pypdf
-crawl4ai
-playwright
 httpx
+google-cloud-storage

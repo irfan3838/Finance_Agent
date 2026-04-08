@@ -1,10 +1,9 @@
 import os
+import tempfile
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
-
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data", "scheme_xlsx")
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+from backend import gcs
 
 FIELD_ORDER = [
     "fund_house", "scheme_name", "year", "category", "short_category",
@@ -101,9 +100,18 @@ def generate_scheme_xlsx(run_id: str, result: dict) -> str:
             ws_meta.cell(row=r, column=1, value=str(k)).font = LABEL_FONT
             ws_meta.cell(row=r, column=2, value=str(v) if not isinstance(v, str) else v).font = DATA_FONT
 
-    scheme_slug = result.get("scheme_name", run_id).replace(" ", "_")[:40]
-    filename = f"{scheme_slug}_FY2024-25_{run_id[-15:]}.xlsx"
-    out_path = os.path.join(OUTPUT_DIR, filename)
-    wb.save(out_path)
-    print(f"[scheme_xlsx] Saved: {out_path}")
-    return out_path
+    blob_path = f"scheme_xlsx/{run_id}.xlsx"
+    with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as tmp:
+        tmp_path = tmp.name
+    try:
+        wb.save(tmp_path)
+        gcs.upload_file(
+            tmp_path,
+            blob_path,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+    finally:
+        os.remove(tmp_path)
+    gcs_uri = f"gs://{gcs.BUCKET_NAME}/{blob_path}"
+    print(f"[scheme_xlsx] Uploaded: {gcs_uri}")
+    return gcs_uri

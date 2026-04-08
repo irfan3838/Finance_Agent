@@ -20,29 +20,17 @@
     <!-- ── AMC PANEL ──────────────────────────────────────────────────────── -->
     <div id="amc-panel" class="top-panel">
       <section id="amc-upload-section">
-        <label for="amc-select">Select AMC</label>
-        <select id="amc-select" disabled>
-          <option value="">Loading AMCs…</option>
+        <label for="pdf-input">Upload AMC Annual Report PDF</label>
+        <input type="file" id="pdf-input" accept=".pdf" />
+        <button id="manual-extract-btn" disabled>Extract Uploaded PDF</button>
+
+        <hr />
+
+        <label for="prev-uploads-select">Previously uploaded</label>
+        <select id="prev-uploads-select">
+          <option value="">— Select a previous upload —</option>
         </select>
-
-        <button id="extract-btn" disabled>Fetch &amp; Extract</button>
-
-        <details id="manual-upload-details">
-          <summary>Upload PDF manually instead</summary>
-          <div id="manual-upload-inner">
-            <label for="prev-uploads-select">Previously uploaded</label>
-            <select id="prev-uploads-select">
-              <option value="">— Select a previous upload —</option>
-            </select>
-            <button id="load-prev-btn" disabled>Load Previous Result</button>
-
-            <hr />
-
-            <label for="pdf-input">Upload new PDF</label>
-            <input type="file" id="pdf-input" accept=".pdf" />
-            <button id="manual-extract-btn" disabled>Extract Uploaded PDF</button>
-          </div>
-        </details>
+        <button id="load-prev-btn" disabled>Load Previous Result</button>
       </section>
 
       <div id="amc-status"></div>
@@ -84,20 +72,20 @@
     <!-- ── SCHEME PANEL ───────────────────────────────────────────────────── -->
     <div id="scheme-panel" class="top-panel" hidden>
       <section id="scheme-upload-section">
-        <label for="scheme-category-select">Category</label>
-        <select id="scheme-category-select" disabled>
-          <option value="">Loading categories…</option>
-        </select>
-
-        <label for="scheme-name-select">Select Scheme</label>
-        <div id="scheme-name-wrapper">
-          <input type="text" id="scheme-search-input" placeholder="Search scheme…" disabled />
-          <select id="scheme-name-select" size="7" disabled>
-            <option value="">— Select category first —</option>
-          </select>
+        <label for="scheme-pdf-input">Upload Consolidated Scheme PDF</label>
+        <div id="scheme-pdf-row">
+          <input type="file" id="scheme-pdf-input" accept=".pdf" />
+          <button id="scheme-upload-btn" disabled>Upload &amp; Load Schemes</button>
         </div>
 
-        <button id="scheme-extract-btn" disabled>Extract Scheme Financials</button>
+        <div id="scheme-name-wrapper" hidden>
+          <label for="scheme-name-select">Select Scheme</label>
+          <input type="text" id="scheme-search-input" placeholder="Search scheme…" />
+          <select id="scheme-name-select" size="7">
+            <option value="">— Upload a PDF first —</option>
+          </select>
+          <button id="scheme-extract-btn" disabled>Extract Scheme Financials</button>
+        </div>
       </section>
 
       <div id="scheme-status"></div>

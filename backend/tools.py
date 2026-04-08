@@ -1,10 +1,14 @@
 import json
+import os
 import time
+import tempfile
+from pathlib import Path
 import fitz  # PyMuPDF — fast native text extraction
 import openpyxl
 from openpyxl.styles import Font, PatternFill
 from langchain_core.tools import tool
 from backend.memory import get_nav_hints, save_nav_hints
+from backend import gcs
 
 
 @tool
@@ -286,9 +290,25 @@ def generate_xlsx(result_json: str, output_path: str) -> str:
             end_row=1, end_column=len(scheme_keys),
         )
 
-        wb.save(output_path)
-        print(f"[tool:generate_xlsx] -> OK:{output_path}")
-        return f"OK:{output_path}"
+        # Extract run_id from the output_path stem (e.g. /tmp/output_xlsx/{run_id}.xlsx)
+        run_id = Path(output_path).stem
+        blob_path = f"output_xlsx/{run_id}.xlsx"
+
+        with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as tmp:
+            tmp_path = tmp.name
+        try:
+            wb.save(tmp_path)
+            gcs.upload_file(
+                tmp_path,
+                blob_path,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+        finally:
+            os.remove(tmp_path)
+
+        gcs_uri = f"gs://{gcs.BUCKET_NAME}/{blob_path}"
+        print(f"[tool:generate_xlsx] -> uploaded to {gcs_uri}")
+        return gcs_uri
     except Exception as e:
         print(f"[tool:generate_xlsx] -> ERROR: {e}")
         return f"ERROR: {e}"
