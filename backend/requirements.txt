@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-multipart
+deepagents
+langchain-google-genai
+langchain
+langgraph
+python-dotenv
+openpyxl
+pymupdf
+pdfplumber
+pypdf
+crawl4ai
+playwright
+httpx

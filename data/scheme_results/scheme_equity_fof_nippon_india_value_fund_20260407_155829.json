@@ -1,0 +1,47 @@
+{
+  "run_id": "scheme_equity_fof_nippon_india_value_fund_20260407_155829",
+  "category": "equity_fof",
+  "scheme_name": "Nippon India Value Fund",
+  "result": {
+    "fund_house": "Nippon India Mutual Fund",
+    "scheme_name": "Nippon India Value Fund",
+    "year": "FY 2024-25",
+    "category": "(An open ended Equity Scheme following a value investment strategy)",
+    "short_category": "Value Fund",
+    "mgmt_fees": "7419.98",
+    "gst": "1335.60",
+    "rnt": "384.92",
+    "custodial": "4.95",
+    "trustee_fee": "4.47",
+    "brokerage": "5238.51",
+    "marketing_exp": "2.69",
+    "audit_fees_scheme": "1.78",
+    "iap": "164.29",
+    "transaction_cost": "1519.36",
+    "other_exp": "55.66",
+    "less_recovered_from_amc": "-",
+    "total_exp_scheme": "16132.21",
+    "cl_aum": "810108.14",
+    "aaum_scheme": "821425.55",
+    "ter_regular": "1.84",
+    "ter_direct": "1.14",
+    "man_fee_pct_regular": "0.90",
+    "man_fee_pct_direct": "0.90",
+    "reg_return": "9.43",
+    "dir_return": "10.20",
+    "_meta": {
+      "extraction_confidence": "high",
+      "unit_note": "Monetary values in INR Lakhs; AUM in INR Crores",
+      "missing_fields": [
+        "less_recovered_from_amc"
+      ],
+      "revenue_account_pages": [
+        42
+      ],
+      "key_statistics_pages": [
+        88,
+        89
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "run_id": "scheme_equity_fof_nippon_india_vision_fund_20260407_155454",
+  "category": "equity_fof",
+  "scheme_name": "Nippon India Vision Fund",
+  "result": {
+    "fund_house": "Nippon India Mutual Fund",
+    "scheme_name": "Nippon India Vision Fund",
+    "year": "FY 2024-25",
+    "category": "(An open ended equity scheme investing in both large cap and mid cap stock)",
+    "short_category": "Large & Mid Cap Fund",
+    "mgmt_fees": "6060.57",
+    "gst": "1090.90",
+    "rnt": "243.13",
+    "custodial": "3.12",
+    "trustee_fee": "2.82",
+    "brokerage": "2462.87",
+    "marketing_exp": "0.25",
+    "audit_fees_scheme": "1.12",
+    "iap": "103.78",
+    "transaction_cost": "1825.09",
+    "other_exp": "32.43",
+    "less_recovered_from_amc": "-",
+    "total_exp_scheme": "11826.08",
+    "cl_aum": "546747.63",
+    "aaum_scheme": "518918.69",
+    "ter_regular": "1.97",
+    "ter_direct": "1.45",
+    "man_fee_pct_regular": "1.17",
+    "man_fee_pct_direct": "1.16",
+    "reg_return": "11.88",
+    "dir_return": "12.46",
+    "_meta": {
+      "extraction_confidence": "high",
+      "unit_note": "Monetary values in INR Lakhs; AUM in INR Crores",
+      "missing_fields": [
+        "less_recovered_from_amc"
+      ],
+      "revenue_account_pages": [
+        40
+      ],
+      "key_statistics_pages": [
+        84,
+        85
+      ]
+    }
+  }
+}

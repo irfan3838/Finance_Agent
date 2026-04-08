@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMC Extractor</title>
+  <link rel="icon" type="image/png" href="/favicon.ico" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h1>AMC Annual Report Extractor</h1>
+
+    <!-- Top-level navigation tabs -->
+    <div id="top-tab-bar">
+      <button class="top-tab-btn active" data-panel="amc-panel">AMC Financials</button>
+      <button class="top-tab-btn" data-panel="scheme-panel">Scheme Financials</button>
+    </div>
+
+    <!-- ── AMC PANEL ──────────────────────────────────────────────────────── -->
+    <div id="amc-panel" class="top-panel">
+      <section id="amc-upload-section">
+        <label for="amc-select">Select AMC</label>
+        <select id="amc-select" disabled>
+          <option value="">Loading AMCs…</option>
+        </select>
+
+        <button id="extract-btn" disabled>Fetch &amp; Extract</button>
+
+        <details id="manual-upload-details">
+          <summary>Upload PDF manually instead</summary>
+          <div id="manual-upload-inner">
+            <label for="prev-uploads-select">Previously uploaded</label>
+            <select id="prev-uploads-select">
+              <option value="">— Select a previous upload —</option>
+            </select>
+            <button id="load-prev-btn" disabled>Load Previous Result</button>
+
+            <hr />
+
+            <label for="pdf-input">Upload new PDF</label>
+            <input type="file" id="pdf-input" accept=".pdf" />
+            <button id="manual-extract-btn" disabled>Extract Uploaded PDF</button>
+          </div>
+        </details>
+      </section>
+
+      <div id="amc-status"></div>
+
+      <section id="amc-results" hidden>
+        <div id="meta-bar">
+          <span id="meta-amc"></span>
+          <span id="meta-year"></span>
+          <span id="meta-unit" class="unit-badge"></span>
+          <span id="meta-confidence"></span>
+          <span id="meta-pdf-url"></span>
+        </div>
+
+        <div id="tab-bar">
+          <button class="tab-btn active" data-tab="amc">AMC Financials</button>
+          <button class="tab-btn" data-tab="scheme">Scheme Financials</button>
+        </div>
+
+        <div id="tab-amc" class="tab-panel">
+          <table id="amc-table">
+            <thead><tr><th>Field</th><th>Value</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div id="tab-scheme" class="tab-panel" hidden>
+          <div id="scheme-scroll">
+            <table id="scheme-table">
+              <thead><tr></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <button id="download-btn">&#8659; Download XLSX</button>
+      </section>
+    </div>
+
+    <!-- ── SCHEME PANEL ───────────────────────────────────────────────────── -->
+    <div id="scheme-panel" class="top-panel" hidden>
+      <section id="scheme-upload-section">
+        <label for="scheme-category-select">Category</label>
+        <select id="scheme-category-select" disabled>
+          <option value="">Loading categories…</option>
+        </select>
+
+        <label for="scheme-name-select">Select Scheme</label>
+        <div id="scheme-name-wrapper">
+          <input type="text" id="scheme-search-input" placeholder="Search scheme…" disabled />
+          <select id="scheme-name-select" size="7" disabled>
+            <option value="">— Select category first —</option>
+          </select>
+        </div>
+
+        <button id="scheme-extract-btn" disabled>Extract Scheme Financials</button>
+      </section>
+
+      <div id="scheme-status"></div>
+
+      <section id="scheme-results" hidden>
+        <div id="scheme-meta-bar">
+          <span id="scheme-meta-name"></span>
+          <span id="scheme-meta-year"></span>
+          <span id="scheme-meta-category"></span>
+          <span id="scheme-meta-confidence"></span>
+        </div>
+
+        <div id="scheme-low-confidence-banner" class="low-confidence-banner" hidden>
+          &#9888; Low confidence extraction — please verify values against the source PDF.
+        </div>
+
+        <div class="scheme-detail-wrapper">
+          <table id="scheme-detail-table">
+            <thead><tr><th>Field</th><th>Value</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <button id="scheme-download-btn">&#8659; Download XLSX</button>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

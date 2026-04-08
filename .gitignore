@@ -1,0 +1,36 @@
+# Environment variables
+.env
+
+# Claude AI
+.claude/
+
+# Planning docs
+planning/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Ruff
+.ruff_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Uploads (user data)
+uploads/
+
+# Output files
+output_xlsx/
+output_json/

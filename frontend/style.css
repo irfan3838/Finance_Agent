@@ -1,0 +1,273 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #f5f5f5;
+  color: #1a1a1a;
+  padding: 2rem;
+}
+
+main { max-width: 1100px; margin: 0 auto; }
+
+h1 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+
+#upload-section, #amc-upload-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 480px;
+  margin: 0 0 1rem 0;
+}
+
+#upload-section label, #amc-upload-section label {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+#amc-select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  background: #fff;
+  cursor: pointer;
+}
+#amc-select:disabled { opacity: 0.5; cursor: not-allowed; }
+#amc-select:focus    { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px #bfdbfe; }
+
+#manual-upload-details {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+#manual-upload-details summary {
+  cursor: pointer;
+  color: #1a73e8;
+  font-size: 0.8rem;
+}
+#manual-upload-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+#manual-upload-inner hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 0.25rem 0;
+}
+#manual-upload-inner label {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #374151;
+}
+#prev-uploads-select {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  background: #fff;
+  cursor: pointer;
+}
+#prev-uploads-select:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px #bfdbfe; }
+
+#meta-pdf-url a {
+  font-size: 0.8rem;
+  color: #1a73e8;
+  text-decoration: none;
+}
+#meta-pdf-url a:hover { text-decoration: underline; }
+
+input[type="file"] { font-size: 0.9rem; }
+
+button {
+  padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #1a73e8;
+  color: white;
+  font-size: 0.9rem;
+}
+button:disabled { background: #aaa; cursor: not-allowed; }
+button:not(:disabled):hover { background: #1558b0; }
+
+#status { margin-bottom: 1rem; font-size: 0.9rem; color: #555; min-height: 1.2em; }
+
+#meta-bar {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  color: #333;
+}
+#meta-bar span:empty { display: none; }
+.unit-badge {
+  background: #fff4c2;
+  border: 1px solid #e6d35a;
+  color: #6b5500;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+#tab-bar { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+
+.tab-btn {
+  background: #ddd;
+  color: #333;
+  border-radius: 4px 4px 0 0;
+}
+.tab-btn.active { background: white; color: #1a73e8; border-bottom: 2px solid #1a73e8; }
+
+.tab-panel { background: white; border-radius: 4px; overflow: auto; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { border: 1px solid #ddd; padding: 0.4rem 0.7rem; text-align: left; }
+th { background: #e8f0fe; font-weight: 600; }
+tr:nth-child(even) td { background: #f9f9f9; }
+
+#scheme-scroll { overflow-x: auto; }
+
+#download-btn { margin-top: 1rem; background: #188038; }
+#download-btn:hover { background: #0d6a2e; }
+
+/* ── Top-level navigation tabs ───────────────────────────────────────────── */
+#top-tab-bar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #d1d5db;
+}
+
+.top-tab-btn {
+  padding: 0.6rem 1.4rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #6b7280;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  border-radius: 0;
+}
+.top-tab-btn:hover:not(:disabled) { background: #f3f4f6; color: #374151; }
+.top-tab-btn.active { color: #1a73e8; border-bottom-color: #1a73e8; }
+
+.top-panel { display: block; }
+.top-panel[hidden] { display: none; }
+
+/* ── Scheme panel controls ───────────────────────────────────────────────── */
+#scheme-upload-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 520px;
+  margin: 0 0 1rem 0;
+}
+
+#scheme-upload-section label {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+#scheme-category-select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  background: #fff;
+  cursor: pointer;
+}
+#scheme-category-select:disabled { opacity: 0.5; cursor: not-allowed; }
+#scheme-category-select:focus    { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px #bfdbfe; }
+
+#scheme-name-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+#scheme-search-input {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+#scheme-search-input:disabled { opacity: 0.5; cursor: not-allowed; }
+#scheme-search-input:focus    { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px #bfdbfe; }
+
+#scheme-name-select {
+  width: 100%;
+  min-height: 150px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 0.3rem;
+  font-size: 0.9rem;
+  background: #fff;
+}
+#scheme-name-select:disabled { opacity: 0.5; cursor: not-allowed; }
+#scheme-name-select:focus    { outline: none; border-color: #1a73e8; }
+
+#scheme-status {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: #555;
+  min-height: 1.2em;
+}
+
+/* ── Scheme results ──────────────────────────────────────────────────────── */
+#scheme-meta-bar {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  color: #333;
+}
+#scheme-meta-bar span:empty { display: none; }
+
+.low-confidence-banner {
+  background: #fef9c3;
+  border: 1px solid #fde047;
+  color: #713f12;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.scheme-detail-wrapper {
+  background: white;
+  border-radius: 4px;
+  overflow: auto;
+  max-height: 70vh;
+}
+
+#scheme-detail-table td:first-child {
+  font-weight: 500;
+  color: #374151;
+  width: 42%;
+}
+
+#scheme-download-btn {
+  margin-top: 1rem;
+  background: #188038;
+}
+#scheme-download-btn:hover { background: #0d6a2e; }
+
+#amc-status { margin-bottom: 1rem; font-size: 0.9rem; color: #555; min-height: 1.2em; }

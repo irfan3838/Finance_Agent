@@ -1,0 +1,48 @@
+{
+  "run_id": "scheme_debt_nippon_india_hybrid_bond_fund_20260407_160215",
+  "category": "debt",
+  "scheme_name": "Nippon India Hybrid Bond Fund",
+  "result": {
+    "fund_house": "Nippon India Mutual Fund",
+    "scheme_name": "Nippon India Hybrid Bond Fund",
+    "year": "FY 2024-25",
+    "category": "(An open ended hybrid scheme investing predominantly in debt instruments)",
+    "short_category": "Hybrid Fund",
+    "mgmt_fees": "749.77",
+    "gst": "134.96",
+    "rnt": "20.03",
+    "custodial": "0.52",
+    "trustee_fee": "0.45",
+    "brokerage": "481.44",
+    "marketing_exp": "0.34",
+    "audit_fees_scheme": "0.17",
+    "iap": "16.42",
+    "transaction_cost": "10.30",
+    "other_exp": "2.42",
+    "less_recovered_from_amc": "-",
+    "total_exp_scheme": "1,416.82",
+    "cl_aum": "83,465.10",
+    "aaum_scheme": "82,083.75",
+    "ter_regular": "1.90",
+    "ter_direct": "1.13",
+    "man_fee_pct_regular": "0.91",
+    "man_fee_pct_direct": "0.91",
+    "reg_return": "7.44",
+    "dir_return": "8.23",
+    "_meta": {
+      "extraction_confidence": "high",
+      "unit_note": "Monetary values in INR Lakhs; AUM in INR Crores (extracted exactly as per 'do NOT divide' instruction)",
+      "missing_fields": [
+        "less_recovered_from_amc"
+      ],
+      "revenue_account_pages": [
+        35
+      ],
+      "key_statistics_pages": [
+        71,
+        72,
+        73
+      ]
+    }
+  }
+}
