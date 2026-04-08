@@ -7,10 +7,7 @@ import re
 from datetime import datetime
 
 from langchain.chat_models import init_chat_model
-
-# ── Paths ─────────────────────────────────────────────────────────────────────
-DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data", "scheme_results")
-os.makedirs(DATA_DIR, exist_ok=True)
+from backend import gcs
 
 # ── Tools ─────────────────────────────────────────────────────────────────────
 
@@ -350,18 +347,23 @@ _llm = init_chat_model(
 
 # ── Cache lookup ──────────────────────────────────────────────────────────────
 
+_result_cache: dict[tuple[str, str], dict] = {}  # (category_key, scheme_name) → stored
+
+
 def _find_cached_result(category_key: str, scheme_name: str) -> dict | None:
-    """Return a previously saved extraction result for this category+scheme, or None."""
-    scheme_name_norm = scheme_name.strip().lower()
-    for fname in os.listdir(DATA_DIR):
-        if not fname.endswith(".json"):
-            continue
-        fpath = os.path.join(DATA_DIR, fname)
+    """Return a previously saved extraction result for this category+scheme, or None.
+    Checks in-memory cache first, then falls back to GCS blob scan."""
+    key = (category_key, scheme_name.strip().lower())
+    if key in _result_cache:
+        print(f"[scheme_extractor] In-memory cache hit for {key}")
+        return _result_cache[key]
+    for blob_name in gcs.list_blobs("scheme_results/"):
         try:
-            stored = json.loads(open(fpath, encoding="utf-8").read())
+            stored = gcs.read_json(blob_name)
             if (stored.get("category") == category_key and
-                    stored.get("scheme_name", "").strip().lower() == scheme_name_norm):
-                print(f"[scheme_extractor] Cache hit — returning stored result from {fname}")
+                    stored.get("scheme_name", "").strip().lower() == scheme_name.strip().lower()):
+                print(f"[scheme_extractor] GCS cache hit — {blob_name}")
+                _result_cache[key] = stored
                 return stored
         except Exception:
             continue
@@ -462,20 +464,23 @@ Return ONLY the JSON object — no preamble, no markdown fences.
     data = json.loads(raw)
     print(f"[scheme_extractor] JSON parsed successfully")
 
-    # ── Step 3: persist ───────────────────────────────────────────────────────
+    # ── Step 3: persist to GCS ────────────────────────────────────────────────
     slug = re.sub(r"[^a-z0-9]+", "_", scheme_name.lower()).strip("_")
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_id = f"scheme_{category_key}_{slug}_{ts}"
 
-    out_path = os.path.join(DATA_DIR, f"{run_id}.json")
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump({
-            "run_id": run_id,
-            "category": category_key,
-            "scheme_name": scheme_name,
-            "result": data,
-        }, f, indent=2, ensure_ascii=False)
-    print(f"[scheme_extractor] Result saved to {out_path}")
+    stored_result = {
+        "run_id": run_id,
+        "category": category_key,
+        "category_key": category_key,   # explicit field for cache lookup
+        "scheme_name": scheme_name,
+        "result": data,
+    }
+    blob_path = f"scheme_results/{run_id}.json"
+    gcs.write_json(blob_path, stored_result)
+    # Update in-memory cache
+    _result_cache[(category_key, scheme_name.strip().lower())] = stored_result
+    print(f"[scheme_extractor] Result saved to gs://{gcs.BUCKET_NAME}/{blob_path}")
 
     return {"run_id": run_id, "result": data, "from_cache": False}
 

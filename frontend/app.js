@@ -14,8 +14,6 @@ document.querySelectorAll(".top-tab-btn").forEach(btn => {
 // AMC PANEL — existing logic (untouched)
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const amcSelect         = document.getElementById("amc-select");
-const extractBtn        = document.getElementById("extract-btn");
 const pdfInput          = document.getElementById("pdf-input");
 const manualExtractBtn  = document.getElementById("manual-extract-btn");
 const prevUploadsSelect = document.getElementById("prev-uploads-select");
@@ -26,37 +24,9 @@ const downloadBtn       = document.getElementById("download-btn");
 const metaPdfUrl        = document.getElementById("meta-pdf-url");
 
 let currentRunId  = null;
-let forceRefetch  = false;
 
-// Load AMC list + prior uploads on page load
-(async () => {
-  try {
-    const res  = await fetch(`${API}/amcs`);
-    if (!res.ok) throw new Error(res.statusText);
-    const data = await res.json();
-    amcSelect.innerHTML = '<option value="">— Select an AMC —</option>';
-    data.amcs.forEach(name => {
-      const opt = document.createElement("option");
-      opt.value = name;
-      opt.textContent = name;
-      amcSelect.appendChild(opt);
-    });
-    amcSelect.disabled = false;
-  } catch (e) {
-    amcSelect.innerHTML = '<option value="">Failed to load AMCs</option>';
-    amcStatusEl.textContent = "Could not load AMC list: " + e.message;
-  }
-  refreshPrevUploads();
-})();
-
-amcSelect.addEventListener("change", () => {
-  forceRefetch = false;
-  extractBtn.disabled   = !amcSelect.value;
-  extractBtn.textContent = "Fetch & Extract";
-  amcResultsEl.hidden   = true;
-  amcStatusEl.textContent = "";
-  metaPdfUrl.textContent  = "";
-});
+// Load prior uploads on page load
+refreshPrevUploads();
 
 async function refreshPrevUploads() {
   try {
@@ -103,98 +73,6 @@ loadPrevBtn.addEventListener("click", async () => {
     setAmcLoading(false);
   }
 });
-
-extractBtn.addEventListener("click", async () => {
-  const amcName = amcSelect.value;
-  if (!amcName) return;
-
-  if (!forceRefetch) {
-    setAmcLoading(true, "Checking for existing data…");
-    try {
-      const res = await fetch(`${API}/cached/${encodeURIComponent(amcName)}`);
-      if (res.ok) {
-        const data = await res.json();
-        showCachedResult(data.cached[0], amcName);
-        setAmcLoading(false);
-        return;
-      }
-    } catch (err) {
-      console.error("[cache-check] error, falling through to pipeline:", err);
-    }
-    setAmcLoading(false);
-  }
-
-  forceRefetch = false;
-  runFetchAndExtract(amcName);
-});
-
-function showCachedResult(entry, amcName) {
-  currentRunId = entry.run_id;
-  metaPdfUrl.textContent = "";
-  if (entry.pdf_url) {
-    metaPdfUrl.innerHTML =
-      `Source: <a href="${entry.pdf_url}" target="_blank" rel="noopener">Annual Report PDF &#8599;</a>`;
-  }
-  renderAmcResults(entry.result);
-  amcResultsEl.hidden = false;
-  amcStatusEl.innerHTML =
-    `Loaded from cache — FY ${entry.year || "unknown"} &nbsp;` +
-    `<button id="refetch-inline-btn" style="font-size:0.8rem;padding:0.2rem 0.6rem;">Re-fetch fresh data</button>`;
-  document.getElementById("refetch-inline-btn")?.addEventListener("click", () => {
-    forceRefetch = true;
-    extractBtn.textContent = "Re-fetch";
-    extractBtn.click();
-  });
-  extractBtn.textContent = "Re-fetch";
-}
-
-async function runFetchAndExtract(amcName) {
-  setAmcLoading(true, `Crawling ${amcName} homepage to find Annual Report…`);
-  amcResultsEl.hidden = true;
-  metaPdfUrl.textContent = "";
-
-  try {
-    const res = await fetch(`${API}/fetch-and-extract`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amc_name: amcName }),
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      const detail = err.detail;
-      let msg = (detail && typeof detail === "object")
-        ? (detail.reason || detail.error || JSON.stringify(detail))
-        : (detail || res.statusText);
-      throw new Error(msg);
-    }
-
-    const data = await res.json();
-    currentRunId = data.run_id;
-
-    if (data.pdf_url) {
-      metaPdfUrl.innerHTML =
-        `Source: <a href="${data.pdf_url}" target="_blank" rel="noopener">Annual Report PDF &#8599;</a>`;
-    }
-
-    renderAmcResults(data.result);
-    amcStatusEl.innerHTML =
-      `Extraction complete — FY ${data.year || "unknown"} &nbsp;` +
-      `<button id="refetch-inline-btn" style="font-size:0.8rem;padding:0.2rem 0.6rem;">Re-fetch fresh data</button>`;
-    document.getElementById("refetch-inline-btn")?.addEventListener("click", () => {
-      forceRefetch = true;
-      extractBtn.textContent = "Re-fetch";
-      extractBtn.click();
-    });
-    amcResultsEl.hidden = false;
-    extractBtn.textContent = "Re-fetch";
-
-  } catch (e) {
-    amcStatusEl.textContent = "Error: " + e.message;
-  } finally {
-    setAmcLoading(false);
-  }
-}
 
 pdfInput.addEventListener("change", () => {
   manualExtractBtn.disabled = !pdfInput.files.length;
@@ -247,11 +125,10 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 
 // AMC loading helper
 function setAmcLoading(on, msg = "") {
-  extractBtn.disabled        = on || !amcSelect.value;
   manualExtractBtn.disabled  = on || !pdfInput.files.length;
   prevUploadsSelect.disabled = on;
   loadPrevBtn.disabled       = on || !prevUploadsSelect.value;
-  amcSelect.disabled         = on;
+  pdfInput.disabled          = on;
   if (on) amcStatusEl.textContent = msg;
 }
 
@@ -364,77 +241,62 @@ function renderAmcResults(data) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// SCHEME PANEL — new Nippon India scheme extraction pipeline
+// SCHEME PANEL — upload-based flow (no pre-loaded category PDFs)
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const schemeCategorySelect = document.getElementById("scheme-category-select");
-const schemeSearchInput    = document.getElementById("scheme-search-input");
-const schemeNameSelect     = document.getElementById("scheme-name-select");
-const schemeExtractBtn     = document.getElementById("scheme-extract-btn");
-const schemeStatusEl       = document.getElementById("scheme-status");
-const schemeResultsEl      = document.getElementById("scheme-results");
-const schemeDownloadBtn    = document.getElementById("scheme-download-btn");
-const schemeLowConfBanner  = document.getElementById("scheme-low-confidence-banner");
+const schemePdfInput      = document.getElementById("scheme-pdf-input");
+const schemeUploadBtn     = document.getElementById("scheme-upload-btn");
+const schemeNameWrapper   = document.getElementById("scheme-name-wrapper");
+const schemeSearchInput   = document.getElementById("scheme-search-input");
+const schemeNameSelect    = document.getElementById("scheme-name-select");
+const schemeExtractBtn    = document.getElementById("scheme-extract-btn");
+const schemeStatusEl      = document.getElementById("scheme-status");
+const schemeResultsEl     = document.getElementById("scheme-results");
+const schemeDownloadBtn   = document.getElementById("scheme-download-btn");
+const schemeLowConfBanner = document.getElementById("scheme-low-confidence-banner");
 
-let allSchemes        = [];
+let allSchemes         = [];
+let currentUploadId    = null;
 let currentSchemeRunId = null;
 
-// Populate category dropdown on page load
-(async () => {
-  try {
-    const res = await fetch(`${API}/scheme-categories`);
-    if (!res.ok) throw new Error(res.statusText);
-    const { categories } = await res.json();
-    schemeCategorySelect.innerHTML = '<option value="">— Select a Category —</option>';
-    categories.forEach(cat => {
-      const opt = document.createElement("option");
-      opt.value = cat.value;
-      opt.textContent = cat.label;
-      schemeCategorySelect.appendChild(opt);
-    });
-    schemeCategorySelect.disabled = false;
-  } catch (e) {
-    schemeCategorySelect.innerHTML = '<option value="">Failed to load categories</option>';
-    schemeStatusEl.textContent = "Could not load categories: " + e.message;
-  }
-})();
+// Enable upload button when a file is selected
+schemePdfInput.addEventListener("change", () => {
+  schemeUploadBtn.disabled = !schemePdfInput.files.length;
+});
 
-// Load scheme names when category changes
-schemeCategorySelect.addEventListener("change", async () => {
-  const key = schemeCategorySelect.value;
-  schemeNameSelect.innerHTML = '<option value="">Loading…</option>';
-  schemeNameSelect.disabled = true;
-  schemeSearchInput.disabled = true;
-  schemeSearchInput.value = "";
-  schemeExtractBtn.disabled = true;
-  schemeResultsEl.hidden = true;
-  allSchemes = [];
+// Step 1: Upload PDF and load scheme list
+schemeUploadBtn.addEventListener("click", async () => {
+  const file = schemePdfInput.files[0];
+  if (!file) return;
 
-  if (!key) {
-    schemeNameSelect.innerHTML = '<option value="">— Select category first —</option>';
-    return;
-  }
+  schemeNameWrapper.hidden = true;
+  schemeResultsEl.hidden   = true;
+  schemeLowConfBanner.hidden = true;
+  currentUploadId    = null;
+  currentSchemeRunId = null;
+  allSchemes         = [];
 
-  setSchemeLoading(true, "Loading scheme list from PDF…");
+  setSchemeLoading(true, "Uploading PDF and extracting scheme list — please wait…");
+
+  const form = new FormData();
+  form.append("file", file);
 
   try {
-    const res = await fetch(`${API}/scheme-names/${key}`);
+    const res = await fetch(`${API}/upload-scheme-pdf`, { method: "POST", body: form });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      if (res.status === 404) {
-        throw new Error("PDF file not found on server. Ensure PDFs are in Annual_report/NIPPON_MF/");
-      }
       throw new Error(err.detail || res.statusText);
     }
-    const { schemes } = await res.json();
+    const { upload_id, schemes } = await res.json();
+    currentUploadId = upload_id;
     allSchemes = schemes;
+
     renderSchemeOptions(schemes);
-    schemeSearchInput.disabled = false;
-    schemeNameSelect.disabled  = false;
-    setSchemeLoading(false, `${schemes.length} schemes loaded.`);
+    schemeNameWrapper.hidden  = false;
+    schemeExtractBtn.disabled = true;
+    setSchemeLoading(false, `${schemes.length} schemes found. Select one to extract.`);
   } catch (e) {
-    schemeNameSelect.innerHTML = '<option value="">Error loading schemes</option>';
-    setSchemeLoading(false, "Error: " + e.message);
+    setSchemeLoading(false, "Upload failed: " + e.message);
   }
 });
 
@@ -450,6 +312,7 @@ function renderSchemeOptions(list) {
     const opt = document.createElement("option");
     opt.textContent = "— No matches —";
     schemeNameSelect.appendChild(opt);
+    schemeExtractBtn.disabled = true;
     return;
   }
   list.forEach(name => {
@@ -464,22 +327,21 @@ schemeNameSelect.addEventListener("change", () => {
   schemeExtractBtn.disabled = !schemeNameSelect.value;
 });
 
-// Extract scheme financials
+// Step 2: Extract scheme financials
 schemeExtractBtn.addEventListener("click", async () => {
-  const category   = schemeCategorySelect.value;
   const schemeName = schemeNameSelect.value;
-  if (!category || !schemeName) return;
+  if (!currentUploadId || !schemeName) return;
 
-  setSchemeLoading(true, "Agent is reading PDF and extracting data — this may take 30–90 seconds…");
-  schemeResultsEl.hidden = true;
+  setSchemeLoading(true, "Extracting data — this may take 30–90 seconds…");
+  schemeResultsEl.hidden     = true;
   schemeLowConfBanner.hidden = true;
-  currentSchemeRunId = null;
+  currentSchemeRunId         = null;
 
   try {
     const res = await fetch(`${API}/extract-scheme`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ category, scheme_name: schemeName }),
+      body: JSON.stringify({ upload_id: currentUploadId, scheme_name: schemeName }),
     });
 
     if (!res.ok) {
@@ -496,7 +358,6 @@ schemeExtractBtn.addEventListener("click", async () => {
     if ((data.result?._meta?.extraction_confidence || "").toLowerCase() === "low") {
       schemeLowConfBanner.hidden = false;
     }
-
   } catch (e) {
     setSchemeLoading(false, "Extraction failed: " + e.message);
   }
@@ -508,10 +369,9 @@ schemeDownloadBtn.addEventListener("click", () => {
 });
 
 function setSchemeLoading(on, msg = "") {
-  schemeCategorySelect.disabled = on;
-  schemeSearchInput.disabled    = on || !schemeCategorySelect.value;
-  schemeNameSelect.disabled     = on || !schemeCategorySelect.value;
-  schemeExtractBtn.disabled     = on || !schemeNameSelect.value;
+  schemePdfInput.disabled   = on;
+  schemeUploadBtn.disabled  = on || !schemePdfInput.files.length;
+  schemeExtractBtn.disabled = on || !schemeNameSelect.value;
   if (msg) schemeStatusEl.textContent = msg;
 }
 

@@ -1,0 +1,17 @@
+__pycache__
+*.pyc
+.env
+uploads/
+output_json/
+output_xlsx/
+Scheme_reports/
+data/scheme_results/
+data/amc_cache.json
+.git
+*.md
+tests/
+terraform/
+.github/
+venv/
+Annual_report/
+planning/
